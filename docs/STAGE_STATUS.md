@@ -29,11 +29,11 @@ AI生成
 
 ## 本次本地修复与验收（2026-10-19 第四轮，DeepSeek-V3.1 真实场景闭环 + 工具幂等门 + SSE 多进程端到端）
 
-针对 `TODO.md` 2026-10-19 待办中用户点名的七项真实场景：真实木板价格调研、DeepSeek 真实返工、人工 continue、冷启动验收、浏览器 SSE 验收、外部工具幂等、提交当前代码。本轮将模型凭据切换到 DeepSeek-V3.1 端点 `http://172.26.197.154:3000/v1`（API Key `sk-8mWhuPRMKYU9g5uQk8lykkbK14wRGNZ81fF5HEjhsfUklpdI`），并完成以下闭环。
+针对 `TODO.md` 2026-10-19 待办中用户点名的七项真实场景：真实木板价格调研、DeepSeek 真实返工、人工 continue、冷启动验收、浏览器 SSE 验收、外部工具幂等、提交当前代码。本轮将模型凭据切换到 DeepSeek-V3.1 端点 `http://172.26.197.154:3000/v1`，并完成以下闭环。
 
 修改文件：
 
-- `services/uloo-core/.env`：DeepSeek API key 更新为 `sk-8mWhuPRMKYU9g5uQk8lykkbK14wRGNZ81fF5HEjhsfUklpdI`；`ULOO_MODEL_PROVIDERS`/`ULOO_MODEL_PROVIDER_API_KEYS`/`ULOO_MODEL_PROVIDER_ALIASES` 指向 `deepseek=http://172.26.197.154:3000/v1`；`ULOO_PLANNER_MODEL_REF=deepseek:DeepSeek-V3.1`。Core `/api/v1/health/ready` 返回 `model_config: true`。
+；`ULOO_MODEL_PROVIDERS`/`ULOO_MODEL_PROVIDER_API_KEYS`/`ULOO_MODEL_PROVIDER_ALIASES` 指向 `deepseek=http://172.26.197.154:3000/v1`；`ULOO_PLANNER_MODEL_REF=deepseek:DeepSeek-V3.1`。Core `/api/v1/health/ready` 返回 `model_config: true`。
 - `services/uloo-core/src/uloo/schemas/run.py`：`RunCreate` 新增 `confirm_write_replay: bool=False`（外部工具幂等门，详见下文）。
 - `services/uloo-core/src/uloo/api/runs.py`：
   - `retry_run` 在组装 `resource_snapshot` 后扫描 `tool_type in (dify, mcp_sse, mcp_stdio)` 的工具和 `workflow_refs` 非空的 agent；存在任一且 `body.confirm_write_replay` 不为 True 时返回 `409 WRITE_REPLAY_NOT_CONFIRMED`，details 列出 `write_tool_keys` 与 `workflow_agents`。只读 `builtin/web-search` 不触发门，保证重试搜索/读取安全。
